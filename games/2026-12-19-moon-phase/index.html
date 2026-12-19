@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>月のならべかえ | Daily Game Factory</title>
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-6743751614716161" crossorigin="anonymous"></script>
+<style>
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden}body{font-family:system-ui,sans-serif;color:#f7f2df;background:radial-gradient(ellipse at 50% 15%,#253663,#101328 65%,#090c1a);touch-action:manipulation}main{height:100%;height:100dvh;max-width:480px;margin:auto;padding:max(10px,env(safe-area-inset-top)) 16px max(10px,env(safe-area-inset-bottom));display:flex;flex-direction:column;text-align:center;gap:clamp(6px,1.5vh,14px)}header{display:flex;justify-content:space-between;align-items:center}a{color:#bbcbe8;font-size:13px}h1{font-size:clamp(21px,4vh,30px);margin:0;letter-spacing:.08em}.subtitle{margin:0;color:#bdcbe5;font-size:13px}.stats{display:flex;gap:8px}.stat{flex:1;background:#ffffff12;border:1px solid #ffffff20;border-radius:12px;padding:6px 2px;font-size:11px;color:#b6c4df}.stat strong{display:block;color:#fff;font-size:clamp(19px,3.4vh,26px)}.panel{flex:1;min-height:0;border:1px solid #ffffff24;border-radius:22px;background:#ffffff0a;display:flex;flex-direction:column;justify-content:space-evenly;padding:clamp(8px,2vh,20px)}.prompt{margin:0;font-weight:bold;font-size:clamp(14px,2.5vh,18px)}.round{color:#acbfe3;font-size:13px}.moons{display:grid;grid-template-columns:repeat(2,1fr);gap:clamp(8px,2vh,16px);max-width:340px;width:100%;margin:0 auto}.moon-button{border:1px solid #ffffff30;border-radius:16px;background:#202b4f;color:#e8eeff;min-height:0;aspect-ratio:1.35;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;font:inherit;touch-action:manipulation}.moon-button:disabled{opacity:.35}.moon-button:not(:disabled):active{transform:scale(.96);background:#405581}.moon{width:min(15vh,70px);height:min(15vh,70px);border-radius:50%;background:#343b55;position:relative;overflow:hidden;box-shadow:0 0 20px #e8d99532}.lit{position:absolute;right:0;top:0;bottom:0;background:#ffedb2;box-shadow:0 0 12px #fff0b8}.feedback{min-height:1.5em;margin:0;color:#ffdb83;font-size:14px}.start{border:0;border-radius:14px;background:#f7d776;color:#1e2540;font-size:17px;font-weight:800;padding:12px;min-height:48px;touch-action:manipulation}.start:active{transform:scale(.98)}.start:disabled{opacity:.45}footer{font-size:11px;color:#9daecf}button:focus-visible,a:focus-visible{outline:3px solid #fff;outline-offset:2px}
+</style>
+</head>
+<body>
+<main>
+<header><a href="../../">‹ 作品集へ</a><span>🌙 MOON SORT</span></header>
+<h1>月のならべかえ</h1><p class="subtitle">光の少ない月から順番にタップ</p>
+<div class="stats"><div class="stat">スコア<strong id="score">0</strong></div><div class="stat">のこり<strong id="time">45</strong></div><div class="stat">ベスト<strong id="best">0</strong></div></div>
+<section class="panel" aria-label="ゲーム画面"><div><p class="prompt">小さい光から、大きい光へ</p><span class="round" id="round">全8組</span></div><div class="moons" id="moons"></div><p class="feedback" id="feedback" aria-live="polite">スタートを押してね</p></section>
+<button class="start" id="start" type="button">スタート</button><footer>45秒で8組に挑戦！</footer>
+</main>
+<script>
+(()=>{'use strict';
+const $=id=>document.getElementById(id), scoreEl=$('score'),timeEl=$('time'),bestEl=$('best'),roundEl=$('round'),feedback=$('feedback'),board=$('moons'),start=$('start');
+const key='daily-game-moon-phase-best';let best=0;try{best=Number(localStorage.getItem(key))||0}catch(e){}bestEl.textContent=best;
+let playing=false,score=0,round=0,streak=0,order=[],next=0,deadline=0,frame=0;
+function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+function makeRound(){round++;next=0;roundEl.textContent=round+' / 8 組';const step=round<=2?20:round<=5?15:10;const base=5+Math.floor(Math.random()*Math.floor((95-step*3-5)/5+1))*5;order=Array.from({length:4},(_,i)=>base+i*step);board.replaceChildren();shuffle([...order]).forEach(value=>{const b=document.createElement('button');b.type='button';b.className='moon-button';b.setAttribute('aria-label','明るさ '+value+' パーセント');const moon=document.createElement('span');moon.className='moon';moon.setAttribute('aria-hidden','true');const lit=document.createElement('span');lit.className='lit';lit.style.width=value+'%';moon.append(lit);const label=document.createElement('span');label.textContent=value+'%';b.append(moon,label);b.addEventListener('pointerdown',e=>{e.preventDefault();choose(value,b)});board.append(b)})}
+function finish(cleared){if(!playing)return;playing=false;cancelAnimationFrame(frame);timeEl.textContent=String(Math.max(0,Math.ceil((deadline-performance.now())/1000)));board.querySelectorAll('button').forEach(b=>b.disabled=true);if(score>best){best=score;bestEl.textContent=best;try{localStorage.setItem(key,String(best))}catch(e){}}feedback.textContent=cleared?'8組完成！ お見事！':'時間終了！ また挑戦してね';start.disabled=false;start.textContent='もう一度';}
+function choose(value,button){if(!playing)return;if(performance.now()>=deadline){finish(false);return}if(value===order[next]){next++;streak++;score+=10;if(streak%4===0)score+=10;button.disabled=true;feedback.textContent=streak%4===0?'ボーナス +10！':'いいね！';if(next===4){if(round===8){scoreEl.textContent=score;finish(true);return}makeRound()}}else{score=Math.max(0,score-5);streak=0;feedback.textContent='もう一度、小さい光から！'}scoreEl.textContent=score}
+function tick(){if(!playing)return;const remaining=deadline-performance.now();timeEl.textContent=String(Math.max(0,Math.ceil(remaining/1000)));if(remaining<=0){finish(false);return}frame=requestAnimationFrame(tick)}
+start.addEventListener('pointerdown',e=>{e.preventDefault();if(playing)return;score=0;round=0;streak=0;scoreEl.textContent='0';timeEl.textContent='45';feedback.textContent='小さい光を探そう';playing=true;start.disabled=true;deadline=performance.now()+45000;makeRound();frame=requestAnimationFrame(tick)});
+})();
+</script>
+</body>
+</html>
