@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#111c36">
+<title>プリズム仕分け</title>
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-6743751614716161" crossorigin="anonymous"></script>
+<style>
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden}body{font-family:system-ui,-apple-system,sans-serif;background:radial-gradient(circle at 50% 0,#30466e,#111c36 68%);color:#f7f8ff;touch-action:manipulation}main{height:100%;height:100dvh;max-width:480px;margin:auto;padding:max(10px,env(safe-area-inset-top)) 16px max(10px,env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:clamp(6px,1.5vh,14px)}header{display:flex;align-items:center;justify-content:space-between;gap:8px}h1{font-size:clamp(21px,5vw,28px);margin:0;letter-spacing:.04em}a{color:#c9d9ff;font-size:13px;white-space:nowrap}.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}.stat{background:#ffffff12;border:1px solid #ffffff1a;border-radius:12px;padding:6px;text-align:center;font-size:12px;color:#bbc9e8}.stat strong{display:block;font-size:clamp(19px,4vh,26px);color:#fff;font-variant-numeric:tabular-nums}.board{flex:1;min-height:0;background:#10192bcc;border:1px solid #ffffff24;border-radius:22px;display:flex;flex-direction:column;align-items:center;justify-content:space-evenly;padding:10px;position:relative}.info{font-size:clamp(13px,2vh,16px);color:#cbd7f2;text-align:center}.parcel{width:clamp(105px,30vw,155px);height:clamp(105px,30vw,155px);max-height:29vh;border-radius:24px;border:3px solid #ffffffaa;display:grid;place-items:center;font-size:clamp(25px,7vw,34px);font-weight:900;box-shadow:0 10px 30px #0005;transition:background .12s,transform .12s}.red{background:#b93851}.blue{background:#2266ad}.yellow{background:#b77915}.idle{background:#44516c;color:#f7f8ff}.meter{height:8px;border-radius:20px;background:#ffffff20;width:75%;overflow:hidden}.meter span{display:block;height:100%;width:100%;background:#fff;border-radius:20px}.feedback{min-height:1.4em;text-align:center;font-size:14px;font-weight:700}.lanes{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;width:100%}button{font:inherit;color:#fff;border:0;touch-action:manipulation;cursor:pointer}.lane{border-radius:15px;min-height:clamp(54px,9vh,76px);font-weight:800;font-size:clamp(15px,4vw,19px);box-shadow:inset 0 -5px #0003}.lane:active,#start:active{transform:translateY(2px)}button:focus-visible,a:focus-visible{outline:3px solid white;outline-offset:3px}.lane:disabled{opacity:.55}#start{background:#f4f0dd;color:#17213a;border-radius:14px;width:100%;min-height:48px;font-weight:900;font-size:17px}.hint{text-align:center;font-size:12px;color:#c1cbe0;margin:0}.progress{font-size:13px;color:#d3def7} @media(max-height:590px){main{gap:5px}.parcel{width:90px;height:90px}.board{padding:5px}.hint{display:none}.lane{min-height:48px}#start{min-height:42px}}
+</style>
+</head>
+<body><main>
+<header><h1>📦 プリズム仕分け</h1><a href="../../">← 作品集へ</a></header>
+<div class="stats"><div class="stat">スコア<strong id="score">0</strong></div><div class="stat">のこり<strong id="time">45</strong></div><div class="stat">ベスト<strong id="best">0</strong></div></div>
+<section class="board" aria-label="仕分けゲーム">
+<div class="info">荷物と同じ色のレーンをタップ！</div>
+<div class="progress" id="progress">仕分け 0 / 20　｜　ミス 0 / 3</div>
+<div class="parcel idle" id="parcel">準備OK</div>
+<div class="meter" aria-label="荷物の残り時間"><span id="meter"></span></div>
+<div class="feedback" id="feedback" aria-live="polite">45秒で20個を目指そう</div>
+<div class="lanes"><button class="lane red" data-color="0" disabled>あか</button><button class="lane blue" data-color="1" disabled>あお</button><button class="lane yellow" data-color="2" disabled>きいろ</button></div>
+</section>
+<button id="start">スタート</button><p class="hint">連続正解5回ごとにボーナス +10点</p>
+</main>
+<script>
+(()=>{'use strict';
+const $=id=>document.getElementById(id), lanes=[...document.querySelectorAll('.lane')], colors=[['あか','red'],['あお','blue'],['きいろ','yellow']], key='prism-sort-best-v1';
+let best=0;try{best=Number(localStorage.getItem(key))||0}catch(e){} $('best').textContent=best;
+let running=false,score=0,done=0,miss=0,streak=0,target=0,end=0,parcelEnd=0,parcelDuration=0,raf=0;
+function render(){ $('score').textContent=score; $('progress').textContent=`仕分け ${done} / 20　｜　ミス ${miss} / 3`; }
+function next(now){target=Math.floor(Math.random()*3);parcelDuration=now>=end-15000?1800:2500;parcelEnd=now+parcelDuration;$('parcel').textContent=colors[target][0];$('parcel').className='parcel '+colors[target][1];}
+function finish(message){running=false;cancelAnimationFrame(raf);lanes.forEach(b=>b.disabled=true);$('feedback').textContent=message+'　'+score+'点';$('parcel').textContent=done>=20?'完了！':'終了';$('parcel').className='parcel idle';$('meter').style.width='0%';$('start').textContent='もう一度';$('start').disabled=false;if(score>best){best=score;$('best').textContent=best;try{localStorage.setItem(key,String(best))}catch(e){}}}
+function tick(now){if(!running)return;if(now>=end){$('time').textContent='0';finish('時間切れ！');return}if(now>=parcelEnd){miss++;streak=0;render();if(miss>=3){finish('ミスが3回！');return}$('feedback').textContent='時間切れ！ 次の荷物へ';next(now)}$('time').textContent=Math.ceil((end-now)/1000);$('meter').style.width=Math.max(0,(parcelEnd-now)/parcelDuration*100)+'%';raf=requestAnimationFrame(tick)}
+function start(){if(running)return;score=done=miss=streak=0;running=true;const now=performance.now();end=now+45000;$('time').textContent='45';$('feedback').textContent='色を合わせよう！';$('start').disabled=true;lanes.forEach(b=>b.disabled=false);render();next(now);raf=requestAnimationFrame(tick)}
+$('start').addEventListener('pointerdown',e=>{e.preventDefault();start()});lanes.forEach(b=>b.addEventListener('pointerdown',e=>{e.preventDefault();if(!running)return;const now=performance.now();if(now>=end||now>=parcelEnd){cancelAnimationFrame(raf);tick(now);return}if(Number(b.dataset.color)===target){done++;streak++;score+=10+(streak%5===0?10:0);$('feedback').textContent=streak%5===0?'連続ボーナス +10！':'いいね！';}else{miss++;streak=0;$('feedback').textContent='ちがう色！'}render();if(done>=20){finish('クリア！');return}if(miss>=3){finish('ミスが3回！');return}next(now)}));
+})();
+</script></body></html>
