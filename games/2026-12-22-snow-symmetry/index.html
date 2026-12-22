@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>雪結晶の鏡</title>
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-6743751614716161" crossorigin="anonymous"></script>
+<style>
+*{box-sizing:border-box}html,body{margin:0;height:100%;overflow:hidden}body{font-family:system-ui,sans-serif;color:#edfaff;background:radial-gradient(ellipse at 50% 20%,#274b70,#0b1a32 75%);touch-action:manipulation}main{height:100%;height:100dvh;max-width:440px;margin:auto;padding:max(8px,env(safe-area-inset-top)) 16px max(8px,env(safe-area-inset-bottom));display:flex;flex-direction:column;align-items:center;gap:clamp(5px,1.5vh,14px)}header{width:100%;display:flex;align-items:center;justify-content:space-between}a{color:#b9e8ff;font-size:13px}h1{font-size:clamp(20px,5vw,27px);margin:0;letter-spacing:.08em}.subtitle{font-size:12px;color:#a8cce1;margin:0}.stats{width:100%;display:grid;grid-template-columns:repeat(3,1fr);gap:7px}.stat{text-align:center;background:#ffffff12;border:1px solid #ffffff25;border-radius:13px;padding:5px}.stat small{display:block;font-size:11px;color:#bad5e3}.stat strong{font-size:clamp(18px,4vh,26px)}.panel{width:min(100%,42vh,330px);aspect-ratio:1;position:relative;display:grid;grid-template-columns:repeat(4,1fr);gap:8px;padding:14px;border:1px solid #8ce0ff6b;border-radius:22px;background:#071a31aa;box-shadow:0 0 40px #7bdeff22}.panel:after{content:'';position:absolute;left:50%;top:10px;bottom:10px;border-left:1px dashed #a3dfff77;pointer-events:none}.cell{border-radius:12px;background:#b9e9ff0c;display:grid;place-items:center}.cell.on:before{content:'❄';font-size:clamp(25px,6vh,48px);color:#bdf6ff;text-shadow:0 0 12px #7feaff}.info{min-height:2.8em;text-align:center;font-size:14px;line-height:1.4;color:#d4efff}.info b{color:#fff}.buttons{display:grid;grid-template-columns:1fr 1fr;gap:10px;width:100%}button{font:700 18px system-ui;border:0;border-radius:16px;min-height:52px;color:#062039;background:#a2e9ff;box-shadow:0 5px 0 #4c9abd;touch-action:manipulation}button:nth-child(2){background:#f9c8e6;box-shadow:0 5px 0 #b77fa7}button:active{transform:translateY(3px);box-shadow:none}button:disabled{opacity:.4}.start{width:100%;background:#fff1b4!important;box-shadow:0 5px 0 #bc9b51!important}.foot{font-size:12px;color:#a5cada;margin-top:auto;text-align:center}@media(max-height:600px){main{gap:4px}.panel{width:min(100%,34vh,280px);padding:9px;gap:5px}.subtitle{display:none}button{min-height:44px}.info{font-size:12px;min-height:2em}}
+</style>
+</head>
+<body><main>
+<header><a href="../../">← 作品集</a><span class="subtitle">45秒のひらめき</span></header>
+<h1>❄ 雪結晶の鏡</h1><p class="subtitle">左右が鏡映しになっている？</p>
+<section class="stats"><div class="stat"><small>スコア</small><strong id="score">0</strong></div><div class="stat"><small>のこり</small><strong id="time">45</strong></div><div class="stat"><small>正解</small><strong id="correct">0 / 15</strong></div></section>
+<div class="panel" id="panel" aria-label="雪の結晶"></div>
+<div class="info" id="info" aria-live="polite">左右が同じ形なら「対称」！<br>45秒で15問正解を目指そう</div>
+<div class="buttons"><button id="yes" disabled>対称</button><button id="no" disabled>ちがう</button></div>
+<button id="start" class="start">スタート</button>
+<div class="foot">連続正解でボーナス · BEST <span id="best">0</span></div>
+</main><script>
+(()=>{'use strict';
+const $=id=>document.getElementById(id), panel=$('panel'),scoreEl=$('score'),timeEl=$('time'),correctEl=$('correct'),info=$('info'),yes=$('yes'),no=$('no'),start=$('start'),bestEl=$('best');
+const key='snow-symmetry-best-v1';let best=0;try{best=Number(localStorage.getItem(key))||0}catch(e){}bestEl.textContent=best;
+let active=false,score=0,correct=0,streak=0,deadline=0,symmetric=false,frame=0;
+for(let i=0;i<16;i++){const cell=document.createElement('div');cell.className='cell';panel.appendChild(cell)}
+function question(){const elapsed=45-(deadline-performance.now())/1000,rows=elapsed<15?2:elapsed<30?3:4;let grid=Array(16).fill(false);for(let y=0;y<rows;y++){for(let x=0;x<2;x++){let on=Math.random()<.55;grid[y*4+x]=on;grid[y*4+3-x]=on}}if(!grid.some(Boolean)){grid[0]=grid[3]=true}symmetric=Math.random()<.5;if(!symmetric){let y=Math.floor(Math.random()*rows),x=Math.floor(Math.random()*2);grid[y*4+x]=!grid[y*4+x];if(elapsed<15){let other=(x+1)%2;grid[y*4+other]=!grid[y*4+other]}}[...panel.children].forEach((cell,i)=>cell.classList.toggle('on',grid[i]))}
+function display(){scoreEl.textContent=score;correctEl.textContent=correct+' / 15'}
+function finish(){if(!active)return;active=false;cancelAnimationFrame(frame);timeEl.textContent='0';yes.disabled=no.disabled=true;start.hidden=false;start.textContent='もう一度';if(score>best){best=score;bestEl.textContent=best;try{localStorage.setItem(key,String(best))}catch(e){}}info.innerHTML=correct>=15?'🎉 <b>クリア！</b> '+correct+'問正解':'時間切れ！ '+correct+'問正解<br>15問を目指してもう一度';}
+function tick(now){if(!active)return;const left=Math.max(0,deadline-now);timeEl.textContent=Math.ceil(left/1000);if(!left){finish();return}frame=requestAnimationFrame(tick)}
+function begin(e){e.preventDefault();if(active)return;score=correct=streak=0;deadline=performance.now()+45000;active=true;display();timeEl.textContent='45';yes.disabled=no.disabled=false;start.hidden=true;info.textContent='左右を見くらべてタップ！';question();frame=requestAnimationFrame(tick)}
+function answer(choice,e){e.preventDefault();if(!active)return;if(performance.now()>=deadline){finish();return}if(choice===symmetric){correct++;streak++;let bonus=streak%3===0?5:0;score+=10+bonus;info.textContent=bonus?'正解！ 3連続ボーナス +5':'正解！ '+streak+'連続';}else{streak=0;score=Math.max(0,score-5);info.textContent='おしい！ 次の結晶へ';}display();question()}
+start.addEventListener('pointerdown',begin);yes.addEventListener('pointerdown',e=>answer(true,e));no.addEventListener('pointerdown',e=>answer(false,e));
+})();
+</script></body></html>
