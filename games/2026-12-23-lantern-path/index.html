@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>灯りの小径</title>
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-6743751614716161" crossorigin="anonymous"></script>
+<style>
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden}body{font-family:system-ui,sans-serif;color:#edf4ed;background:radial-gradient(circle at 50% 15%,#26433a,#101c24 65%);touch-action:manipulation}main{height:100dvh;max-width:450px;margin:auto;padding:max(8px,env(safe-area-inset-top)) 16px max(8px,env(safe-area-inset-bottom));display:flex;flex-direction:column;align-items:center;gap:clamp(5px,1.3vh,12px)}a{color:#c0dfc7;align-self:flex-start;font-size:13px}h1{font-size:clamp(22px,4vh,30px);margin:0;letter-spacing:.13em}.intro{font-size:clamp(12px,1.8vh,15px);text-align:center;color:#bfcec2;margin:0}.stats{width:100%;display:flex;justify-content:space-around;text-align:center;background:#ffffff0d;border:1px solid #ffffff1c;border-radius:14px;padding:6px}.stats span{display:block;font-size:11px;color:#b8cec1}.stats strong{font-size:clamp(18px,3vh,25px)}#status{min-height:1.5em;text-align:center;font-size:14px;color:#ffe5a0;margin:0}#board{width:min(100%,48vh,380px);aspect-ratio:1;display:grid;grid-template-columns:repeat(4,1fr);gap:clamp(5px,1.2vh,10px)}.cell{border:1px solid #7ca48b70;border-radius:19%;background:#233b35;color:#9db7a7;font-size:clamp(16px,3vh,23px);font-weight:bold;touch-action:manipulation}.cell.current{background:#ffe8a2;color:#583b16;box-shadow:0 0 22px #ffd879a8}.cell:focus-visible,button:focus-visible{outline:3px solid white;outline-offset:2px}.cell:disabled{opacity:1}.meta{display:flex;justify-content:space-between;width:min(100%,380px);font-size:14px;color:#c7d9cd}#start{border:0;border-radius:999px;background:#f3d284;color:#302a18;font-weight:800;font-size:16px;padding:11px 30px;min-height:44px}#hint{margin:0;text-align:center;color:#b8cbbd;font-size:12px;line-height:1.4}
+</style>
+</head>
+<body><main>
+<a href="../../">← 作品集へ</a><h1>灯りの小径</h1><p class="intro">上下左右へ、灯りをつないで20歩。</p>
+<div class="stats"><div><span>スコア</span><strong id="score">0</strong></div><div><span>残り時間</span><strong id="time">45</strong></div><div><span>ベスト</span><strong id="best">0</strong></div></div>
+<p id="status" aria-live="polite">スタートを押してね</p><div id="board" aria-label="4かける4の庭"></div>
+<div class="meta"><span id="steps">0 / 20 歩</span><span id="misses">ミス 0 / 3</span></div><button id="start" type="button">スタート</button><p id="hint">光るマスの上下左右をタップ。<br>15歩から灯りが消えるので覚えてね。</p>
+</main><script>
+(()=>{'use strict';const $=id=>document.getElementById(id), board=$('board'), cells=[];const key='lantern-path-best-v1';let best=0;try{best=Number(localStorage.getItem(key))||0}catch(e){}$('best').textContent=best;let active=false,pos=5,steps=0,misses=0,score=0,streak=0,deadline=0,hideAt=Infinity,frame=0;
+for(let i=0;i<16;i++){let b=document.createElement('button');b.type='button';b.className='cell';b.setAttribute('aria-label',`${Math.floor(i/4)+1}行${i%4+1}列`);b.addEventListener('pointerdown',e=>{e.preventDefault();tap(i)});board.appendChild(b);cells.push(b)}
+function render(now=performance.now()){cells.forEach((b,i)=>{b.classList.toggle('current',i===pos&&(!active||steps<15||now<hideAt));b.textContent=i===pos?'':String((i*7+steps*3)%9+1);b.disabled=!active});$('score').textContent=score;$('steps').textContent=steps+' / 20 歩';$('misses').textContent='ミス '+misses+' / 3'}
+function finish(clear){active=false;cancelAnimationFrame(frame);$('time').textContent=Math.max(0,Math.ceil((deadline-performance.now())/1000));$('status').textContent=clear?'道がつながった！ クリア！':misses>=3?'ミス3回。もう一度！':'時間切れ！';if(score>best){best=score;try{localStorage.setItem(key,String(best))}catch(e){}$('best').textContent=best}$('start').textContent='もう一度';$('start').hidden=false;render()}
+function tap(i){if(!active)return;const now=performance.now();if(now>=deadline){finish(false);return}const dist=Math.abs(Math.floor(i/4)-Math.floor(pos/4))+Math.abs(i%4-pos%4);if(dist===1){pos=i;steps++;streak++;score+=10+(streak%5===0?10:0);hideAt=now+800;$('status').textContent=steps>=15?'灯りの場所を覚えて！':'いいね、その調子！';if(steps>=20){finish(true);return}}else{misses++;streak=0;$('status').textContent='上下左右の隣を選んでね';if(misses>=3){finish(false);return}}render(now)}
+function tick(now){if(!active)return;if(now>=deadline){finish(false);return}$('time').textContent=Math.ceil((deadline-now)/1000);render(now);frame=requestAnimationFrame(tick)}
+$('start').addEventListener('pointerdown',e=>{e.preventDefault();if(active)return;active=true;pos=5;steps=misses=score=streak=0;deadline=performance.now()+45000;hideAt=Infinity;$('time').textContent='45';$('status').textContent='光るマスの隣へ！';$('start').hidden=true;render();frame=requestAnimationFrame(tick)});render()})();
+</script></body></html>
