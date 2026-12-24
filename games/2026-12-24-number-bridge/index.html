@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#11182e">
+<title>ひとつ差ブリッジ</title>
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-6743751614716161" crossorigin="anonymous"></script>
+<style>
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden}body{font-family:system-ui,-apple-system,sans-serif;background:radial-gradient(circle at 50% 5%,#263e60,#11182e 65%);color:#f7f6ef}main{height:100%;height:100dvh;max-width:430px;margin:auto;padding:max(10px,env(safe-area-inset-top)) 16px max(10px,env(safe-area-inset-bottom));display:flex;flex-direction:column;align-items:center;gap:clamp(5px,1.5vh,14px)}header{width:100%;display:flex;align-items:center;justify-content:space-between}a{color:#b8d6ef;font-size:13px}h1{font-size:clamp(20px,5vw,27px);margin:0;letter-spacing:.04em}.tag{color:#a4bed2;font-size:11px}.stats{width:100%;display:grid;grid-template-columns:repeat(3,1fr);gap:7px}.stat{background:#ffffff0d;border:1px solid #ffffff1c;border-radius:12px;text-align:center;padding:5px}.stat small{display:block;color:#a8c2d7;font-size:10px}.stat strong{font-size:clamp(19px,5vh,26px)}.instruction{text-align:center;font-size:clamp(13px,2.4vh,16px);margin:0;line-height:1.45}.board{width:100%;flex:1;min-height:0;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:clamp(5px,1.5vh,12px)}.current{width:clamp(68px,16vh,120px);height:clamp(68px,16vh,120px);border-radius:50%;border:2px solid #9be5dc;display:grid;place-items:center;font-size:clamp(32px,8vh,55px);font-weight:800;background:#3a817d55;box-shadow:0 0 28px #69ddc433}.label{font-size:12px;color:#9cc8c6}.choices{width:100%;display:grid;grid-template-columns:1fr 1fr;gap:10px;max-width:330px}button{font:inherit;touch-action:manipulation;cursor:pointer}.choice{min-height:clamp(48px,10vh,78px);border:1px solid #a4c8d570;border-radius:15px;background:#263e58;color:#fff;font-size:clamp(23px,5vh,34px);font-weight:800;box-shadow:0 4px 0 #0b1425}.choice:active{transform:translateY(3px);box-shadow:0 1px 0 #0b1425}.choice:disabled{opacity:.48}.feedback{height:1.4em;margin:0;text-align:center;color:#ffd58a;font-weight:700;font-size:14px}.start{width:min(100%,330px);min-height:48px;border:0;border-radius:14px;background:#9be5d5;color:#102a31;font-weight:800;font-size:17px}.start:disabled{opacity:.45}.hint{font-size:11px;color:#afc3d0;margin:0;text-align:center}button:focus-visible,a:focus-visible{outline:3px solid #ffdc8f;outline-offset:3px}@media(max-height:570px){main{gap:4px}.board{gap:4px}.choice{min-height:44px}.instruction{font-size:12px}.current{width:62px;height:62px;font-size:30px}}
+</style>
+</head>
+<body><main>
+<header><div><div class="tag">45 SEC NUMBER GAME</div><h1>ひとつ差ブリッジ</h1></div><a href="../../">作品集へ ↗</a></header>
+<div class="stats"><div class="stat"><small>スコア</small><strong id="score">0</strong></div><div class="stat"><small>残り時間</small><strong id="time">45</strong></div><div class="stat"><small>ベスト</small><strong id="best">0</strong></div></div>
+<p class="instruction">まんなかの数字と <b>差が１</b> の数字をタップ。<br>45秒で15点を目指そう！</p>
+<section class="board" aria-label="ゲーム盤"><span class="label">いまの数字</span><div class="current" id="current">?</div><span class="label">差が１の数字は？</span><div class="choices" id="choices"><button class="choice" disabled>−</button><button class="choice" disabled>−</button><button class="choice" disabled>−</button><button class="choice" disabled>−</button></div></section>
+<p class="feedback" id="feedback" aria-live="polite">準備ができたらスタート</p><button class="start" id="start">スタート</button><p class="hint">正解 +1 ／ 間違い −1（0点未満にはなりません）</p>
+</main>
+<script>
+(()=>{'use strict';
+const $=id=>document.getElementById(id), scoreEl=$('score'), timeEl=$('time'), bestEl=$('best'), currentEl=$('current'), choices=$('choices'), feedback=$('feedback'), start=$('start');
+const key='number-bridge-best-v1', duration=45000; let best=0,score=0,current=5,answer=0,deadline=0,running=false,raf=0;
+try{best=Math.max(0,Number(localStorage.getItem(key))||0)}catch(e){} bestEl.textContent=best;
+function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+function question(){const elapsed=duration-Math.max(0,deadline-performance.now()), max=elapsed<15000?9:elapsed<30000?19:39; const valid=[current-1,current+1].filter(n=>n>=1&&n<=max); if(!valid.length){current=Math.min(max,Math.max(1,current));} const options=[current-1,current+1].filter(n=>n>=1&&n<=max); answer=options[Math.floor(Math.random()*options.length)]; const decoys=[]; for(let n=1;n<=max;n++)if(Math.abs(n-current)!==1&&n!==current)decoys.push(n); shuffle(decoys); const values=shuffle([answer,...decoys.slice(0,3)]);currentEl.textContent=current; [...choices.children].forEach((b,i)=>{b.textContent=values[i];b.dataset.value=values[i];b.disabled=false})}
+function finish(){if(!running)return;running=false;cancelAnimationFrame(raf);timeEl.textContent='0';[...choices.children].forEach(b=>b.disabled=true);if(score>best){best=score;bestEl.textContent=best;try{localStorage.setItem(key,String(best))}catch(e){}}feedback.textContent=score>=15?'クリア！ '+score+'点の橋が完成！':'時間切れ！ '+score+'点。もう一度挑戦！';start.disabled=false;start.textContent='もう一度'}
+function tick(){if(!running)return;const left=Math.max(0,deadline-performance.now());timeEl.textContent=Math.ceil(left/1000);if(left<=0){finish();return}raf=requestAnimationFrame(tick)}
+function begin(){if(running)return;score=0;current=5;scoreEl.textContent=score;timeEl.textContent='45';deadline=performance.now()+duration;running=true;start.disabled=true;feedback.textContent='差が１の数字を選ぼう';question();raf=requestAnimationFrame(tick)}
+start.addEventListener('pointerdown',e=>{if(e.button!==0)return;e.preventDefault();begin()});choices.addEventListener('pointerdown',e=>{const b=e.target.closest('button');if(!b||!running||b.disabled||e.button!==0)return;e.preventDefault();if(performance.now()>=deadline){finish();return}const n=Number(b.dataset.value);if(n===answer){score++;current=n;feedback.textContent='正解！ 次の橋へ';question()}else{score=Math.max(0,score-1);feedback.textContent='おしい！ 差が１を探そう'}scoreEl.textContent=score});
+})();
+</script></body></html>
