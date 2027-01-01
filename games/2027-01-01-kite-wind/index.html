@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#132341">
+<title>凧の風よみ</title>
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-6743751614716161" crossorigin="anonymous"></script>
+<style>
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden}body{font-family:system-ui,sans-serif;color:#fff;background:linear-gradient(160deg,#132341,#24566c 65%,#d58869);touch-action:manipulation}.app{height:100%;height:100dvh;max-width:460px;margin:auto;padding:max(8px,env(safe-area-inset-top)) 16px max(8px,env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:clamp(5px,1.3vh,12px)}header{display:flex;align-items:center;justify-content:space-between}a{color:#d1efff;font-size:14px}h1{font-size:clamp(20px,4vh,29px);margin:0}.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.stat{background:#ffffff1c;border:1px solid #ffffff29;border-radius:14px;text-align:center;padding:5px}.stat small{display:block;font-size:11px;color:#d0e9ef}.stat strong{font-size:clamp(19px,3.8vh,28px);font-variant-numeric:tabular-nums}.sky{flex:1;min-height:0;border:1px solid #ffffff40;border-radius:22px;background:linear-gradient(#ffffff12,#ffffff27);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;position:relative;padding:8px}.kite{font-size:clamp(26px,7vh,56px);line-height:1}.hint{font-size:13px;color:#d8eff5;margin:4px}.direction{font-size:clamp(34px,8vh,64px);font-weight:900;line-height:1.1;text-shadow:0 2px 8px #10213b}.progress{font-size:14px;margin-top:5px}.message{min-height:1.4em;font-size:14px;font-weight:700;margin:2px}.controls{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}button{font:inherit;cursor:pointer;touch-action:manipulation;border:0}button:focus-visible,a:focus-visible{outline:3px solid #fff;outline-offset:2px}.controls button{height:clamp(48px,10vh,72px);border-radius:16px;background:#f7f2df;color:#18314b;font-size:clamp(26px,5vh,38px);font-weight:bold;box-shadow:0 4px #b6b2a3}.controls button:active{transform:translateY(3px);box-shadow:0 1px #b6b2a3}.controls button:disabled{opacity:.48}.start{height:clamp(42px,7vh,54px);border-radius:14px;background:#fbd878;color:#292339;font-weight:900;font-size:17px}.foot{text-align:center;font-size:12px;color:#e2f4f4} @media(max-height:550px){.app{gap:4px}.kite{display:none}.hint{margin:0}.foot{font-size:10px}.stat{padding:2px}}
+</style>
+</head>
+<body>
+<main class="app">
+<header><h1>🪁 凧の風よみ</h1><a href="../../">← 作品集</a></header>
+<div class="stats"><div class="stat"><small>スコア</small><strong id="score">0</strong></div><div class="stat"><small>のこり</small><strong id="time">45.0</strong></div><div class="stat"><small>ベスト</small><strong id="best">0</strong></div></div>
+<section class="sky" aria-live="polite"><div class="kite" aria-hidden="true">🪁</div><div class="hint">風と同じ向きをタップ！</div><div class="direction" id="direction">風を待とう</div><div class="progress" id="progress">正解 0 / 20　連続 0</div><div class="message" id="message">45秒で20回、風を読もう</div></section>
+<div class="controls" aria-label="風向き"><button type="button" data-dir="0" aria-label="上" disabled>↑</button><button type="button" data-dir="1" aria-label="右" disabled>→</button><button type="button" data-dir="2" aria-label="下" disabled>↓</button><button type="button" data-dir="3" aria-label="左" disabled>←</button></div>
+<button class="start" id="start" type="button">スタート</button><div class="foot">まちがえると −2秒 ・ 矢印キーでも操作できます</div>
+</main>
+<script>
+(()=>{'use strict';
+const $=id=>document.getElementById(id), names=['上','右','下','左'], arrows=['↑','→','↓','←'], colors=['#ffd27e','#a4eeeb','#ffb3c5','#e2c0ff'], key='kite-wind-best-v1', buttons=[...document.querySelectorAll('[data-dir]')];
+let best=0;try{best=Number(localStorage.getItem(key))||0}catch(_){} $('best').textContent=best;
+let active=false,score=0,count=0,combo=0,target=0,end=0,frame=0;
+function next(){let n=Math.floor(Math.random()*4);if(n===target)n=(n+1+Math.floor(Math.random()*3))%4;target=n;renderDirection()}
+function renderDirection(){const elapsed=45-Math.max(0,(end-performance.now())/1000);$('direction').textContent=elapsed<15?arrows[target]+' '+names[target]:names[target];$('direction').style.color=elapsed>=30?colors[(target+1)%4]:'#fff'}
+function render(){ $('score').textContent=score;$('progress').textContent=`正解 ${count} / 20　連続 ${combo}` }
+function finish(won){active=false;cancelAnimationFrame(frame);buttons.forEach(b=>b.disabled=true);$('time').textContent=Math.max(0,(end-performance.now())/1000).toFixed(1);$('direction').textContent=won?'大成功！':'時間切れ';$('direction').style.color='#fff';$('message').textContent=won?'凧が空高く舞い上がった！':'もう一度、風に乗ろう！';$('start').textContent='もう一度';$('start').disabled=false;if(score>best){best=score;$('best').textContent=best;try{localStorage.setItem(key,String(best))}catch(_){}}}
+function tick(){if(!active)return;let remaining=Math.max(0,(end-performance.now())/1000);$('time').textContent=remaining.toFixed(1);if(remaining<=0){finish(false);return}renderDirection();frame=requestAnimationFrame(tick)}
+function start(){if(active)return;score=0;count=0;combo=0;target=Math.floor(Math.random()*4);end=performance.now()+45000;active=true;$('message').textContent='風を読んで！';$('start').disabled=true;buttons.forEach(b=>b.disabled=false);render();tick()}
+function choose(n){if(!active)return;if(performance.now()>=end){finish(false);return}if(n===target){combo++;count++;score+=100+Math.min(100,(combo-1)*20);$('message').textContent='いい風！';render();if(count>=20){finish(true);return}next()}else{combo=0;end-=2000;$('message').textContent='おっと！ −2秒';render();if(performance.now()>=end)finish(false)}}
+$('start').addEventListener('pointerdown',e=>{e.preventDefault();start()});$('start').addEventListener('click',e=>{if(e.detail===0)start()});buttons.forEach(b=>{b.addEventListener('pointerdown',e=>{e.preventDefault();choose(Number(b.dataset.dir))});b.addEventListener('click',e=>{if(e.detail===0)choose(Number(b.dataset.dir))})});document.addEventListener('keydown',e=>{const n=['ArrowUp','ArrowRight','ArrowDown','ArrowLeft'].indexOf(e.key);if(n!==-1&&active&&!e.repeat){e.preventDefault();choose(n)}});
+})();
+</script>
+</body>
+</html>
